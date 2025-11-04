@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { getData } from "../Components/Context/DataContext";
 import SideCard from "../Components/Fragments/SideCard";
 import BannerHome from "../Components/Layouts/BannerHome";
@@ -8,11 +8,37 @@ import { FaHeart } from "react-icons/fa";
 import { IoLogoDiscord } from "react-icons/io5";
 import NewsLayout from "../Components/Layouts/NewsLayout";
 import CardLoading from "../Components/Fragments/CardLoading";
+import axios from "axios";
+
+const formatDateOnly = (dateString) => {
+  if (!dateString) return 'N/A';
+  const dateObj = new Date(dateString);
+  return dateObj.toLocaleDateString('id-ID', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  });
+};
 
 const Home = () => {
 
   const { allAnime, data } = getData()
+  const [users, setUsers] = useState([])
 
+  const allUsers = async () => {
+    try {
+      const res = await axios.get('https://api.jikan.moe/v4/users')
+      setUsers(res.data.data)
+    } catch (error) {
+      setUsers([])
+    }
+  }
+
+  useEffect(() => {
+    allUsers()
+  }, [])
+
+  console.log(users)
 
   useEffect(() => {
     allAnime()
@@ -29,8 +55,6 @@ const Home = () => {
   const topMovie = data.filter((item) => {
     return item.type === 'Movie'
   })
-
-  console.log(topMovie)
 
   const formatRibu = (angka) => {
     if (typeof angka !== 'number' || isNaN(angka)) return 0;
@@ -127,6 +151,36 @@ const Home = () => {
             Join our Discord
           </button>
 
+          <div className="my-14">
+            <h3 className="border-l-4 border-green-500 pl-4 text-xl font-semibold text-white mb-5">
+              Top Contributors
+            </h3>
+            {
+              users.length > 0 ?
+                users.slice(0, 3).map((item, index) => {
+                  return (
+                    <div className="flex items-center gap-4 mb-4" key={index}>
+                      <img
+                        src={item.images.jpg.image_url}
+                        alt=""
+                        className="w-12 h-12 rounded-full"
+                      />
+                      <div className="">
+                        <p className="text-white mb-1">
+                          {item.username}
+                        </p>
+                        <p className="text-white/70 text-sm">
+                          {formatDateOnly(item.last_online)}
+                        </p>
+                      </div>
+                    </div>
+                  )
+                }) : (
+                  <CardLoading />
+                )
+            }
+          </div>
+
           <SideCard title="Top Anime">
             <SideCard.Card classname="">
               {
@@ -154,6 +208,8 @@ const Home = () => {
               }
             </SideCard.Card>
           </SideCard>
+
+
         </div>
       </div>
     </div>

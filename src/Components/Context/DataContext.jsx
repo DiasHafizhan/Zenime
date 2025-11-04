@@ -19,18 +19,8 @@ export const DataProvider = ({ children }) => {
     }
   }
 
-  const allUser = async () => {
-    const [user, setUser] = useState([])
-    try {
-      const res = await axios.get('https://api.jikan.moe/v4/users')
-      setUser(res)
-    } catch (error) {
-      setUser([])
-    }
-  }
-
   return (
-    <DataContext.Provider value={{ data, setData, allAnime, user, setUser,allUser  }}>
+    <DataContext.Provider value={{ data, setData, allAnime }}>
       {children}
     </DataContext.Provider>
   )
